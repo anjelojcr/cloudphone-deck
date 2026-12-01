@@ -12,9 +12,11 @@ import {
   Plus,
 } from 'lucide-react';
 import { api } from '../api/client.js';
+import { useI18n } from '../i18n/index.jsx';
 import PhoneCard from './PhoneCard.jsx';
 
 export function CreatePhoneModal({ groups, presets, onClose, onCreated, notify }) {
+  const { t } = useI18n();
   const [form, setForm] = useState({
     name: '',
     groupId: 'ungrouped',
@@ -60,7 +62,7 @@ export function CreatePhoneModal({ groups, presets, onClose, onCreated, notify }
     <div className="pm-modal-backdrop" onClick={onClose}>
       <div className="pm-modal" onClick={(e) => e.stopPropagation()}>
         <div className="pm-modal-header">
-          <span>Crear Nuevo CloudPhone (Redroid)</span>
+          <span>{t('createModalTitle')}</span>
           <button type="button" className="pm-act-btn" onClick={onClose}><X size={16} /></button>
         </div>
 
@@ -148,9 +150,9 @@ export function CreatePhoneModal({ groups, presets, onClose, onCreated, notify }
           </div>
 
           <div className="pm-modal-footer">
-            <button type="button" className="pm-btn" onClick={onClose}>Cancelar</button>
+            <button type="button" className="pm-btn" onClick={onClose}>{t('cancel')}</button>
             <button type="submit" className="pm-btn pm-btn-primary" disabled={submitting}>
-              <Plus size={13} /> {submitting ? 'Creando...' : 'Desplegar CloudPhone'}
+              <Plus size={13} /> {submitting ? t('creating') : t('deployCloudPhone')}
             </button>
           </div>
         </form>
@@ -176,6 +178,7 @@ export function PhoneActionModal({
   onDelete,
   notify,
 }) {
+  const { t } = useI18n();
   const [connectInfo, setConnectInfo] = useState(null);
   const [shellInput, setShellInput] = useState('getprop');
   const [shellHistory, setShellHistory] = useState([
@@ -223,13 +226,13 @@ export function PhoneActionModal({
       <div className={`pm-modal ${modal.type === 'focus' ? 'wide' : ''}`} onClick={(e) => e.stopPropagation()}>
         <div className="pm-modal-header">
           <span>
-            {modal.type === 'connect' && `Conexión ADB / Scrcpy / Docker — ${phone.name}`}
-            {modal.type === 'network' && `Red, Proxy y Rotación de IP — ${phone.name}`}
-            {modal.type === 'focus' && `Vista Enfocada — ${phone.name}`}
-            {modal.type === 'apk' && `Instalar APK — ${phone.name}`}
-            {modal.type === 'files' && `Archivos & Backup — ${phone.name}`}
-            {modal.type === 'shell' && `Consola ADB Shell & Portapapeles — ${phone.name}`}
-            {modal.type === 'edit' && `Editar CloudPhone — ${phone.name}`}
+            {modal.type === 'connect' && `${t('modalConnect')} — ${phone.name}`}
+            {modal.type === 'network' && `${t('modalNetwork')} — ${phone.name}`}
+            {modal.type === 'focus' && `${t('modalFocus')} — ${phone.name}`}
+            {modal.type === 'apk' && `${t('modalApk')} — ${phone.name}`}
+            {modal.type === 'files' && `${t('modalFiles')} — ${phone.name}`}
+            {modal.type === 'shell' && `${t('modalShell')} — ${phone.name}`}
+            {modal.type === 'edit' && `${t('modalEdit')} — ${phone.name}`}
           </span>
           <button type="button" className="pm-act-btn" onClick={onClose}><X size={16} /></button>
         </div>

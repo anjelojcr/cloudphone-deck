@@ -1,7 +1,9 @@
 import React from 'react';
 import { Terminal, X, RefreshCw } from 'lucide-react';
+import { useI18n } from '../i18n/index.jsx';
 
 export default function DockerStatsDrawer({ stats, capabilities, onRefresh, onClose }) {
+  const { t } = useI18n();
   const pad = (val, len) => String(val ?? '').padEnd(len, ' ');
 
   return (
@@ -9,7 +11,7 @@ export default function DockerStatsDrawer({ stats, capabilities, onRefresh, onCl
       <div className="pm-stats-header">
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <Terminal size={13} color="#22d3ee" />
-          <span style={{ color: '#22d3ee' }}>~/redroid-integrity-lab</span>
+          <span style={{ color: '#22d3ee' }}>~/cloudphone-deck</span>
           <span>git:(main)</span>
           <span style={{ color: '#64748b' }}>|</span>
           <span style={{ color: '#e2e8f0' }}>docker stats</span>
@@ -18,10 +20,10 @@ export default function DockerStatsDrawer({ stats, capabilities, onRefresh, onCl
           </span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <button type="button" className="pm-act-btn" title="Actualizar stats" onClick={onRefresh}>
+          <button type="button" className="pm-act-btn" title={t('refreshStats')} onClick={onRefresh}>
             <RefreshCw size={12} />
           </button>
-          <button type="button" className="pm-act-btn" title="Cerrar monitor" onClick={onClose}>
+          <button type="button" className="pm-act-btn" title={t('closeMonitor')} onClick={onClose}>
             <X size={13} />
           </button>
         </div>

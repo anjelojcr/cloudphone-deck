@@ -30,6 +30,8 @@ A diferencia de emuladores pesados basados en máquinas virtuales completas (que
   - Snapshots descargables y restaurables, más subida e instalación de `.apk` reales (`adb install -r -g`) con lanzamiento directo de la Activity principal (`cmd package resolve-activity` + `am start`).
 - **Monitor `docker stats` en tiempo real + Exportador `docker-compose.yml`**:
   - Terminal integrada en la barra inferior con `CONTAINER ID`, `NAME`, `CPU %`, `MEM USAGE / LIMIT`, `MEM %`, `NET I/O`, `BLOCK I/O` y `PIDS`.
+- **Cambio de idioma en vivo (Multi-idioma instantáneo)**:
+  - Selector global en la barra superior (`ES / EN / PT / FR / 中文`) con cambio inmediato sin recargar la página y persistencia local (`Español`, `English`, `Português`, `Français`, `简体中文`).
 - **Modo Dual automático**:
   - **Linux / Windows WSL2 con Docker + BinderFS**: orquestación completa de contenedores Redroid reales.
   - **Modo Lab Interactivo**: si el equipo aún no tiene Docker/BinderFS, permite explorar, diseñar perfiles y exportar comandos `docker run` / `docker-compose.yml`.

@@ -22,6 +22,7 @@ import {
   Search,
 } from 'lucide-react';
 import { api } from '../api/client.js';
+import { useI18n } from '../i18n/index.jsx';
 
 function fmtBytes(bytes = 0) {
   if (bytes < 1024) return `${bytes} B`;
@@ -30,6 +31,7 @@ function fmtBytes(bytes = 0) {
 }
 
 export function UsbNetworkView({ phones, usbModems, proxies, onRefresh, notify }) {
+  const { t } = useI18n();
   const [scanning, setScanning] = useState(false);
   const [rotatingId, setRotatingId] = useState(null);
   const [modemModel, setModemModel] = useState('');
@@ -107,15 +109,15 @@ export function UsbNetworkView({ phones, usbModems, proxies, onRefresh, notify }
       <div className="pm-page-header">
         <div>
           <div className="pm-page-title">
-            <Plug size={18} color="#22d3ee" /> Rotación de IP por USB & Pool de Proxies
+            <Plug size={18} color="#22d3ee" /> {t('usbTitle')}
           </div>
           <div className="pm-page-subtitle">
-            Gestiona teléfonos/módems USB 4G con rotación por modo avión (ADB) y asigna salidas SOCKS5/HTTP a cada CloudPhone.
+            {t('usbSubtitle')}
           </div>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <button type="button" className="pm-btn" onClick={handleScan} disabled={scanning}>
-            <RefreshCw size={13} /> {scanning ? 'Escaneando...' : 'Escanear puertos USB (ADB)'}
+            <RefreshCw size={13} /> {scanning ? t('scanning') : t('scanUsbBtn')}
           </button>
         </div>
       </div>
@@ -124,8 +126,8 @@ export function UsbNetworkView({ phones, usbModems, proxies, onRefresh, notify }
         {/* USB Modems Card */}
         <div className="pm-card">
           <div className="pm-card-title">
-            <span>Módems / Teléfonos USB ({usbModems.filter((m) => m.status === 'online').length}/{usbModems.length})</span>
-            <span className="pm-badge teal">Rotación 4G</span>
+            <span>{t('usbModemsTitle', { online: usbModems.filter((m) => m.status === 'online').length, total: usbModems.length })}</span>
+            <span className="pm-badge teal">{t('usbRotationTag')}</span>
           </div>
 
           <form onSubmit={handleAddModem} style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
@@ -373,6 +375,7 @@ export function UsbNetworkView({ phones, usbModems, proxies, onRefresh, notify }
 }
 
 export function GpsView({ phones, presets, onRefresh, notify }) {
+  const { t } = useI18n();
   const [selectedIds, setSelectedIds] = useState(() => phones.map((p) => p.id));
   const [searchQuery, setSearchQuery] = useState('');
   const [searching, setSearching] = useState(false);
@@ -511,21 +514,21 @@ export function GpsView({ phones, presets, onRefresh, notify }) {
       <div className="pm-page-header">
         <div>
           <div className="pm-page-title">
-            <MapPin size={18} color="#22d3ee" /> GPS Real en Vivo (Android System Location)
+            <MapPin size={18} color="#22d3ee" /> {t('gpsTitle')}
           </div>
           <div className="pm-page-subtitle">
-            Busca cualquier calle o ciudad en OpenStreetMap, haz clic en el mapa e inyecta coordenadas reales en los proveedores <code>gps</code> y <code>fused</code> de Android 13.
+            {t('gpsSubtitle')}
           </div>
         </div>
         <button type="button" className="pm-btn pm-btn-primary" onClick={applyGps}>
-          <MapPin size={13} /> Inyectar GPS real en {selectedIds.length} instancia(s)
+          <MapPin size={13} /> {t('gpsApplyBtn', { count: selectedIds.length })}
         </button>
       </div>
 
       <div className="pm-grid-2">
         <div className="pm-card">
           <div className="pm-card-title">
-            <span>Mapa Real (OpenStreetMap — sin API Key)</span>
+            <span>{t('gpsMapTitle')}</span>
             <span className="pm-mono" style={{ fontSize: 11, color: '#22d3ee' }}>
               {Number(form.lat).toFixed(5)}, {Number(form.lng).toFixed(5)}
             </span>
@@ -534,12 +537,12 @@ export function GpsView({ phones, presets, onRefresh, notify }) {
           <form onSubmit={handleSearchPlace} style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
             <input
               className="pm-input"
-              placeholder="Buscar calle o ciudad (ej. Miraflores Lima, Plaza de Armas Cusco, Arequipa)..."
+              placeholder={t('gpsSearchPlaceholder')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
             <button type="submit" className="pm-btn pm-btn-primary" disabled={searching}>
-              <Search size={13} /> {searching ? '...' : 'Buscar'}
+              <Search size={13} /> {searching ? '...' : t('search')}
             </button>
           </form>
 
@@ -571,7 +574,7 @@ export function GpsView({ phones, presets, onRefresh, notify }) {
 
           <div className="pm-grid-2">
             <div className="pm-field">
-              <label className="pm-label">Latitud</label>
+              <label className="pm-label">{t('latitude')}</label>
               <input
                 className="pm-input pm-mono"
                 type="number"
@@ -581,7 +584,7 @@ export function GpsView({ phones, presets, onRefresh, notify }) {
               />
             </div>
             <div className="pm-field">
-              <label className="pm-label">Longitud</label>
+              <label className="pm-label">{t('longitude')}</label>
               <input
                 className="pm-input pm-mono"
                 type="number"
@@ -591,7 +594,7 @@ export function GpsView({ phones, presets, onRefresh, notify }) {
               />
             </div>
             <div className="pm-field">
-              <label className="pm-label">Altitud (m)</label>
+              <label className="pm-label">{t('altitude')}</label>
               <input
                 className="pm-input pm-mono"
                 type="number"
@@ -600,7 +603,7 @@ export function GpsView({ phones, presets, onRefresh, notify }) {
               />
             </div>
             <div className="pm-field">
-              <label className="pm-label">Precisión (m)</label>
+              <label className="pm-label">{t('accuracy')}</label>
               <input
                 className="pm-input pm-mono"
                 type="number"
@@ -615,13 +618,13 @@ export function GpsView({ phones, presets, onRefresh, notify }) {
         {/* Target Devices */}
         <div className="pm-card">
           <div className="pm-card-title">
-            <span>Instancias Destino ({selectedIds.length}/{phones.length})</span>
+            <span>{t('targetInstances', { selected: selectedIds.length, total: phones.length })}</span>
             <div style={{ display: 'flex', gap: 6 }}>
               <button type="button" className="pm-btn pm-btn-sm" onClick={() => setSelectedIds(phones.map((p) => p.id))}>
-                Todos
+                {t('filterAll')}
               </button>
               <button type="button" className="pm-btn pm-btn-sm" onClick={() => setSelectedIds([])}>
-                Ninguno
+                {t('none')}
               </button>
             </div>
           </div>
@@ -631,8 +634,8 @@ export function GpsView({ phones, presets, onRefresh, notify }) {
                 <tr>
                   <th style={{ width: 32 }}></th>
                   <th>CloudPhone</th>
-                  <th>Ubicación Actual</th>
-                  <th>Coordenadas</th>
+                  <th>{t('currentLocation')}</th>
+                  <th>{t('coordinates')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -662,6 +665,7 @@ export function GpsView({ phones, presets, onRefresh, notify }) {
 }
 
 export function BackupsView({ phones, backups, apks, onRefresh, notify }) {
+  const { t } = useI18n();
   const [phoneId, setPhoneId] = useState(phones[0]?.id || '');
   const [note, setNote] = useState('');
   const [creating, setCreating] = useState(false);
@@ -701,10 +705,10 @@ export function BackupsView({ phones, backups, apks, onRefresh, notify }) {
       <div className="pm-page-header">
         <div>
           <div className="pm-page-title">
-            <FolderArchive size={18} color="#22d3ee" /> Copias de Seguridad & Biblioteca de APKs
+            <FolderArchive size={18} color="#22d3ee" /> {t('backupsTitle')}
           </div>
           <div className="pm-page-subtitle">
-            Crea snapshots completos del volumen /data + huella de cada teléfono, restaura en un clic o instala APKs en lote.
+            {t('backupsSubtitle')}
           </div>
         </div>
         <button
@@ -716,17 +720,17 @@ export function BackupsView({ phones, backups, apks, onRefresh, notify }) {
               'backup',
               { note: 'Backup masivo de flota' },
             );
-            notify('Copias de seguridad creadas para todos los teléfonos online.');
+            notify('Backups OK');
             onRefresh();
           }}
         >
-          <FolderArchive size={13} /> Respaldar todos los online
+          <FolderArchive size={13} /> {t('backupAllOnline')}
         </button>
       </div>
 
       {/* Create Backup Bar */}
       <div className="pm-card">
-        <div className="pm-card-title">Nueva Copia de Seguridad</div>
+        <div className="pm-card-title">{t('newBackupTitle')}</div>
         <form onSubmit={createBackup} style={{ display: 'grid', gridTemplateColumns: '200px 1fr auto', gap: 10 }}>
           <select className="pm-select" value={phoneId} onChange={(e) => setPhoneId(e.target.value)}>
             {phones.map((p) => (
@@ -735,12 +739,12 @@ export function BackupsView({ phones, backups, apks, onRefresh, notify }) {
           </select>
           <input
             className="pm-input"
-            placeholder="Nota opcional (ej. Antes de actualizar Facebook / Estado limpio)"
+            placeholder={t('backupNotePlaceholder')}
             value={note}
             onChange={(e) => setNote(e.target.value)}
           />
           <button type="submit" className="pm-btn pm-btn-primary" disabled={creating || !phoneId}>
-            <Plus size={13} /> {creating ? 'Creando...' : 'Crear Backup'}
+            <Plus size={13} /> {creating ? t('creating') : t('createBackup')}
           </button>
         </form>
       </div>
@@ -748,11 +752,11 @@ export function BackupsView({ phones, backups, apks, onRefresh, notify }) {
       {/* Backups List */}
       <div className="pm-card">
         <div className="pm-card-title">
-          <span>Copias Guardadas en Disco ({backups.length})</span>
+          <span>{t('savedBackupsTitle', { count: backups.length })}</span>
         </div>
         {backups.length === 0 ? (
           <div style={{ padding: 20, textAlign: 'center', color: 'var(--text-muted)' }}>
-            Todavía no hay copias de seguridad. Crea una arriba o desde el icono de carpeta de cualquier CloudPhone.
+            {t('noBackupsYet')}
           </div>
         ) : (
           <div className="pm-table-wrap">
@@ -824,15 +828,15 @@ export function BackupsView({ phones, backups, apks, onRefresh, notify }) {
       {/* APK Repository */}
       <div className="pm-card">
         <div className="pm-card-title">
-          <span><Box size={14} style={{ verticalAlign: -2, marginRight: 6 }} />Biblioteca de APKs ({apks.length})</span>
+          <span><Box size={14} style={{ verticalAlign: -2, marginRight: 6 }} />{t('apkLibraryTitle', { count: apks.length })}</span>
           <label className="pm-btn pm-btn-primary pm-btn-sm" style={{ cursor: 'pointer' }}>
-            <Upload size={12} /> Subir e instalar .APK
+            <Upload size={12} /> {t('uploadInstallApk')}
             <input type="file" accept=".apk" hidden onChange={handleUploadApk} />
           </label>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, flexWrap: 'wrap' }}>
-          <span style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>Instalar en:</span>
+          <span style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>{t('installOn')}</span>
           {phones.map((p) => {
             const active = apkTargets.includes(p.id);
             return (
@@ -891,6 +895,7 @@ export function BackupsView({ phones, backups, apks, onRefresh, notify }) {
 }
 
 export function IdentityView({ phones, presets, onRefresh, notify }) {
+  const { t } = useI18n();
   const [activeId, setActiveId] = useState(phones[0]?.id || '');
   const phone = phones.find((p) => p.id === activeId) || phones[0];
   const [draft, setDraft] = useState(phone ? { ...phone.identity } : null);
@@ -967,18 +972,18 @@ export function IdentityView({ phones, presets, onRefresh, notify }) {
       <div className="pm-page-header">
         <div>
           <div className="pm-page-title">
-            <ShieldCheck size={18} color="#22d3ee" /> Huella Única, IMEI, Operadora & Integridad
+            <ShieldCheck size={18} color="#22d3ee" /> {t('identityTitle')}
           </div>
           <div className="pm-page-subtitle">
-            Personaliza el perfil de hardware, IMEI con checksum Luhn, operadora (MCC/MNC), MAC, Serial y módulos Magisk/LSPosed por contenedor.
+            {t('identitySubtitle')}
           </div>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <button type="button" className="pm-btn" onClick={handleRandomize}>
-            <Shuffle size={13} /> Regenerar huella única
+            <Shuffle size={13} /> {t('regenerateFingerprint')}
           </button>
           <button type="button" className="pm-btn pm-btn-primary" onClick={handleSave}>
-            <CheckCircle2 size={13} /> Guardar perfil
+            <CheckCircle2 size={13} /> {t('saveProfile')}
           </button>
         </div>
       </div>
@@ -1001,11 +1006,11 @@ export function IdentityView({ phones, presets, onRefresh, notify }) {
       <div className="pm-grid-2">
         <div className="pm-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div className="pm-card-title">
-            <span><Cpu size={14} style={{ verticalAlign: -2, marginRight: 6 }} />Identidad de Hardware & Build Props</span>
+            <span><Cpu size={14} style={{ verticalAlign: -2, marginRight: 6 }} />{t('hwIdentityTitle')}</span>
           </div>
 
           <div className="pm-field">
-            <label className="pm-label">Plantilla de Dispositivo Real</label>
+            <label className="pm-label">{t('deviceTemplate')}</label>
             <select className="pm-select" value={draft.presetId} onChange={(e) => applyPreset(e.target.value)}>
               {presets.devices.map((d) => (
                 <option key={d.id} value={d.id}>{d.label} ({d.model})</option>
@@ -1015,44 +1020,44 @@ export function IdentityView({ phones, presets, onRefresh, notify }) {
 
           <div className="pm-grid-2">
             <div className="pm-field">
-              <label className="pm-label">Marca (ro.product.brand)</label>
+              <label className="pm-label">{t('brand')}</label>
               <input className="pm-input pm-mono" value={draft.brand} onChange={(e) => setDraft({ ...draft, brand: e.target.value })} />
             </div>
             <div className="pm-field">
-              <label className="pm-label">Modelo (ro.product.model)</label>
+              <label className="pm-label">{t('model')}</label>
               <input className="pm-input pm-mono" value={draft.model} onChange={(e) => setDraft({ ...draft, model: e.target.value })} />
             </div>
             <div className="pm-field">
-              <label className="pm-label">IMEI (15 dígitos Luhn)</label>
+              <label className="pm-label">{t('imei')}</label>
               <input className="pm-input pm-mono" value={draft.imei} onChange={(e) => setDraft({ ...draft, imei: e.target.value })} />
             </div>
             <div className="pm-field">
-              <label className="pm-label">Número de Serie (ro.serialno)</label>
+              <label className="pm-label">{t('serial')}</label>
               <input className="pm-input pm-mono" value={draft.serial} onChange={(e) => setDraft({ ...draft, serial: e.target.value })} />
             </div>
             <div className="pm-field">
-              <label className="pm-label">Android ID</label>
+              <label className="pm-label">{t('androidId')}</label>
               <input className="pm-input pm-mono" value={draft.androidId} onChange={(e) => setDraft({ ...draft, androidId: e.target.value })} />
             </div>
             <div className="pm-field">
-              <label className="pm-label">Dirección MAC Wi-Fi</label>
+              <label className="pm-label">{t('macAddress')}</label>
               <input className="pm-input pm-mono" value={draft.macAddress} onChange={(e) => setDraft({ ...draft, macAddress: e.target.value })} />
             </div>
           </div>
 
           <div className="pm-field">
-            <label className="pm-label">Build Fingerprint (ro.build.fingerprint)</label>
+            <label className="pm-label">{t('buildFingerprint')}</label>
             <input className="pm-input pm-mono" value={draft.fingerprint} onChange={(e) => setDraft({ ...draft, fingerprint: e.target.value })} />
           </div>
         </div>
 
         <div className="pm-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div className="pm-card-title">
-            <span><Wifi size={14} style={{ verticalAlign: -2, marginRight: 6 }} />Operadora, Red & Módulos de Integridad</span>
+            <span><Wifi size={14} style={{ verticalAlign: -2, marginRight: 6 }} />{t('carrierStackTitle')}</span>
           </div>
 
           <div className="pm-field">
-            <label className="pm-label">Operadora / SIM (MCC + MNC)</label>
+            <label className="pm-label">{t('carrierLabel')}</label>
             <select className="pm-select" value={draft.carrierId} onChange={(e) => applyCarrier(e.target.value)}>
               {presets.carriers.map((c) => (
                 <option key={c.id} value={c.id}>{c.name} ({c.mcc}/{c.mnc} · {c.countryIso.toUpperCase()})</option>
@@ -1062,7 +1067,7 @@ export function IdentityView({ phones, presets, onRefresh, notify }) {
 
           <div className="pm-grid-2">
             <div className="pm-field">
-              <label className="pm-label">Número Telefónico SIM (ej. +51 Perú)</label>
+              <label className="pm-label">{t('phoneNumberLabel')}</label>
               <input
                 className="pm-input pm-mono"
                 placeholder="+51 987 654 321"
@@ -1075,24 +1080,24 @@ export function IdentityView({ phones, presets, onRefresh, notify }) {
               <input className="pm-input pm-mono" value={draft.imsi} onChange={(e) => setDraft({ ...draft, imsi: e.target.value })} />
             </div>
             <div className="pm-field">
-              <label className="pm-label">Wi-Fi SSID (Fake Wifi)</label>
+              <label className="pm-label">{t('wifiSsid')}</label>
               <input className="pm-input pm-mono" value={draft.wifiSsid} onChange={(e) => setDraft({ ...draft, wifiSsid: e.target.value })} />
             </div>
             <div className="pm-field">
-              <label className="pm-label">Zona Horaria</label>
+              <label className="pm-label">{t('timezone')}</label>
               <input className="pm-input pm-mono" value={draft.timezone} onChange={(e) => setDraft({ ...draft, timezone: e.target.value })} />
             </div>
             <div className="pm-field">
-              <label className="pm-label">Idioma / Locale</label>
+              <label className="pm-label">{t('locale')}</label>
               <input className="pm-input pm-mono" value={draft.locale} onChange={(e) => setDraft({ ...draft, locale: e.target.value })} />
             </div>
           </div>
           <div style={{ fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.45 }}>
-            Nota: el número SIM configura la propiedad local del perfil (<code>+51</code> Perú / operadoras Claro, Movistar, Entel, Bitel). Para recibir códigos SMS reales (OTP) necesitas una SIM física conectada por USB o un proveedor VoIP/SMS con API (ej. Twilio / Vonage).
+            {t('simNote')}
           </div>
 
           <div style={{ borderTop: '1px solid var(--border)', paddingTop: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <div style={{ fontSize: 12, fontWeight: 600, color: '#cbd5e1' }}>Stack de Integridad Redroid</div>
+            <div style={{ fontSize: 12, fontWeight: 600, color: '#cbd5e1' }}>{t('integrityStack')}</div>
             <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '6px 8px', background: '#0c1117', borderRadius: 6 }}>
               <span>Magisk + Zygisk activo</span>
               <input
@@ -1125,6 +1130,7 @@ export function IdentityView({ phones, presets, onRefresh, notify }) {
 }
 
 export function SettingsView({ settings, capabilities, logs, onRefresh, notify }) {
+  const { t } = useI18n();
   const [form, setForm] = useState({ ...settings });
   const [composeYaml, setComposeYaml] = useState('');
 
@@ -1148,20 +1154,20 @@ export function SettingsView({ settings, capabilities, logs, onRefresh, notify }
       <div className="pm-page-header">
         <div>
           <div className="pm-page-title">
-            <Settings size={18} color="#22d3ee" /> Configuración de Motor Redroid, WebRTC & Host
+            <Settings size={18} color="#22d3ee" /> {t('settingsTitle')}
           </div>
           <div className="pm-page-subtitle">
-            Diagnóstico del host, integración con ScrcpyOverWebRTC y exportación docker-compose.yml para Linux / WSL2.
+            {t('settingsSubtitle')}
           </div>
         </div>
         <button type="button" className="pm-btn pm-btn-primary" onClick={save}>
-          Guardar configuración
+          {t('saveSettings')}
         </button>
       </div>
 
       <div className="pm-grid-2">
         <div className="pm-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div className="pm-card-title">Capacidades Detectadas en este Host</div>
+          <div className="pm-card-title">{t('hostCapsTitle')}</div>
           <div className="pm-kv-row"><span className="pm-kv-k">Sistema Operativo</span><span className="pm-kv-v">{capabilities.platform} ({capabilities.arch})</span></div>
           <div className="pm-kv-row"><span className="pm-kv-k">Modo Activo</span><span className="pm-kv-v" style={{ color: '#22d3ee' }}>{capabilities.activeMode?.toUpperCase()}</span></div>
           <div className="pm-kv-row"><span className="pm-kv-k">ADB (Android Debug Bridge)</span><span className="pm-kv-v" style={{ color: capabilities.adbAvailable ? '#4ade80' : '#f87171' }}>{capabilities.adbAvailable ? `OK (${capabilities.adbPath})` : 'No detectado'}</span></div>
@@ -1176,7 +1182,7 @@ export function SettingsView({ settings, capabilities, logs, onRefresh, notify }
         </div>
 
         <div className="pm-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div className="pm-card-title">Parámetros del Runtime & Puente ScrcpyOverWebRTC</div>
+          <div className="pm-card-title">{t('runtimeParamsTitle')}</div>
           <div className="pm-field">
             <label className="pm-label">Modo de Driver</label>
             <select className="pm-select" value={form.driverMode} onChange={(e) => setForm({ ...form, driverMode: e.target.value })}>
@@ -1202,10 +1208,10 @@ export function SettingsView({ settings, capabilities, logs, onRefresh, notify }
 
       <div className="pm-card">
         <div className="pm-card-title">
-          <span>Exportar docker-compose.yml de toda la flota</span>
+          <span>{t('exportComposeTitle')}</span>
           <div style={{ display: 'flex', gap: 8 }}>
             <button type="button" className="pm-btn pm-btn-sm" onClick={loadCompose}>
-              Generar YAML
+              {t('generateYaml')}
             </button>
             {composeYaml && (
               <button
@@ -1213,10 +1219,10 @@ export function SettingsView({ settings, capabilities, logs, onRefresh, notify }
                 className="pm-btn pm-btn-primary pm-btn-sm"
                 onClick={() => {
                   navigator.clipboard.writeText(composeYaml);
-                  notify('docker-compose.yml copiado al portapapeles.');
+                  notify('docker-compose.yml OK');
                 }}
               >
-                <Copy size={12} /> Copiar YAML
+                <Copy size={12} /> {t('copyYaml')}
               </button>
             )}
           </div>
@@ -1231,7 +1237,7 @@ export function SettingsView({ settings, capabilities, logs, onRefresh, notify }
       </div>
 
       <div className="pm-card">
-        <div className="pm-card-title">Registro de Actividad ({logs.length})</div>
+        <div className="pm-card-title">{t('activityLogsTitle', { count: logs.length })}</div>
         <div className="pm-table-wrap" style={{ maxHeight: 220, overflowY: 'auto' }}>
           <table className="pm-table">
             <thead>

@@ -19,14 +19,18 @@ import {
   X,
   Zap,
   Play,
+  Globe,
 } from 'lucide-react';
 import { api, createWsClient } from './api/client.js';
+import { LANGUAGES, useI18n } from './i18n/index.jsx';
 import PhoneCard, { renderPhoneScreenshotPng } from './components/PhoneCard.jsx';
 import { UsbNetworkView, GpsView, BackupsView, IdentityView, SettingsView } from './components/Views.jsx';
 import { CreatePhoneModal, PhoneActionModal } from './components/Modals.jsx';
 import DockerStatsDrawer from './components/DockerStatsDrawer.jsx';
 
 export default function App() {
+  const { lang, setLang, t } = useI18n();
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [navTab, setNavTab] = useState('phones'); // 'phones' | 'usb' | 'gps' | 'backups' | 'identity' | 'settings'
   const [capabilities, setCapabilities] = useState({});
@@ -161,9 +165,10 @@ export default function App() {
   }, [phones, activeGroupId]);
 
   const activeGroupLabel = useMemo(() => {
-    if (activeGroupId === 'all') return 'Todos los grupos';
-    return groups.find((g) => g.id === activeGroupId)?.name || 'Sin grupo';
-  }, [groups, activeGroupId]);
+    if (activeGroupId === 'all') return t('allGroups');
+    if (activeGroupId === 'ungrouped') return t('ungrouped');
+    return groups.find((g) => g.id === activeGroupId)?.name || t('ungrouped');
+  }, [groups, activeGroupId, t]);
 
   const activeGroupOnline = groupFilteredPhones.filter((p) => p.status === 'online').length;
 
@@ -230,7 +235,7 @@ export default function App() {
   };
 
   const handleDeletePhone = async (phone) => {
-    if (!window.confirm(`¿Eliminar definitivamente "${phone.name}" y su contenedor Redroid?`)) return;
+    if (!window.confirm(t('confirmDelete', { name: phone.name }))) return;
     try {
       await api.deletePhone(phone.id);
       setPhones((prev) => prev.filter((p) => p.id !== phone.id));
@@ -320,6 +325,7 @@ export default function App() {
       onClick={() => {
         if (groupMenuOpen) setGroupMenuOpen(false);
         if (engineMenuOpen) setEngineMenuOpen(false);
+        if (langMenuOpen) setLangMenuOpen(false);
       }}
     >
       {/* Window Titlebar */}
@@ -331,21 +337,57 @@ export default function App() {
           </span>
         </div>
 
-        <div className="pm-titlebar-center">CloudPhone Deck — Redroid Platform</div>
+        <div className="pm-titlebar-center">{t('appTitle')}</div>
 
         <div className="pm-titlebar-right">
+          {/* Global Live Language Switcher */}
+          <div className="pm-group-wrap" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="pm-runtime-pill"
+              title="Cambiar idioma / Switch language"
+              onClick={() => setLangMenuOpen((o) => !o)}
+              data-testid="lang-switcher"
+            >
+              <Globe size={11} color="#22d3ee" />
+              <span className="pm-mono" style={{ fontWeight: 600 }}>
+                {LANGUAGES.find((l) => l.code === lang)?.short || 'ES'}
+              </span>
+              <ChevronDown size={11} />
+            </button>
+
+            {langMenuOpen && (
+              <div className="pm-dropdown-menu" style={{ width: 160, top: 28 }}>
+                {LANGUAGES.map((item) => (
+                  <button
+                    key={item.code}
+                    type="button"
+                    className={`pm-dropdown-item ${lang === item.code ? 'active' : ''}`}
+                    onClick={() => {
+                      setLang(item.code);
+                      setLangMenuOpen(false);
+                    }}
+                  >
+                    <span>{item.label}</span>
+                    <span className="pm-mono" style={{ fontSize: 10.5, opacity: 0.75 }}>{item.short}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
           <button
             type="button"
             className="pm-runtime-pill"
-            title="Ver estado de Docker / Redroid / ADB"
+            title={t('railSettings')}
             onClick={() => setNavTab('settings')}
           >
             <span className={`pm-runtime-dot ${capabilities.activeMode === 'lab' ? 'lab' : ''}`} />
             {capabilities.activeMode === 'docker'
-              ? 'Docker + Redroid'
+              ? t('runtimeDocker')
               : capabilities.realDeviceCount > 0
-                ? `Android Real (${capabilities.realDeviceCount})`
-                : 'Lab Interactivo'}
+                ? t('runtimeReal', { count: capabilities.realDeviceCount })
+                : t('runtimeLab')}
           </button>
           <div className="pm-win-controls" aria-hidden="true">
             <span>─</span>
@@ -356,12 +398,12 @@ export default function App() {
       </header>
 
       <div className="pm-body">
-        {/* Left Navigation Icon Rail (exact match to Screenshot 2) */}
+        {/* Left Navigation Icon Rail */}
         <aside className="pm-rail">
           <button
             type="button"
             className="pm-rail-btn create"
-            title="Crear nuevo CloudPhone"
+            title={t('railCreate')}
             onClick={() => setShowCreateModal(true)}
           >
             <Plus size={18} />
@@ -370,7 +412,7 @@ export default function App() {
           <button
             type="button"
             className={`pm-rail-btn ${navTab === 'phones' ? 'active' : ''}`}
-            title="CloudPhones (Matriz en vivo)"
+            title={t('railPhones')}
             onClick={() => setNavTab('phones')}
           >
             <Smartphone size={17} />
@@ -379,7 +421,7 @@ export default function App() {
           <button
             type="button"
             className={`pm-rail-btn ${navTab === 'usb' ? 'active' : ''}`}
-            title="Red, Proxies & Rotación de IP por USB"
+            title={t('railUsb')}
             onClick={() => setNavTab('usb')}
           >
             <Plug size={17} />
@@ -389,7 +431,7 @@ export default function App() {
           <button
             type="button"
             className={`pm-rail-btn ${navTab === 'gps' ? 'active' : ''}`}
-            title="GPS & Geolocalización"
+            title={t('railGps')}
             onClick={() => setNavTab('gps')}
           >
             <MapPin size={17} />
@@ -398,7 +440,7 @@ export default function App() {
           <button
             type="button"
             className={`pm-rail-btn ${navTab === 'backups' ? 'active' : ''}`}
-            title="Copias de Seguridad & APKs"
+            title={t('railBackups')}
             onClick={() => setNavTab('backups')}
           >
             <FolderArchive size={17} />
@@ -408,7 +450,7 @@ export default function App() {
           <button
             type="button"
             className={`pm-rail-btn ${navTab === 'identity' ? 'active' : ''}`}
-            title="Identidad, IMEI, Operadora & Integridad"
+            title={t('railIdentity')}
             onClick={() => setNavTab('identity')}
           >
             <ShieldCheck size={17} />
@@ -419,7 +461,7 @@ export default function App() {
           <button
             type="button"
             className={`pm-rail-btn ${showStatsDrawer ? 'active' : ''}`}
-            title="Monitor Docker Stats en tiempo real"
+            title={t('railStats')}
             onClick={() => setShowStatsDrawer((v) => !v)}
           >
             <Terminal size={16} />
@@ -428,7 +470,7 @@ export default function App() {
           <button
             type="button"
             className={`pm-rail-btn ${navTab === 'settings' ? 'active' : ''}`}
-            title="Configuración, Docker Compose y ScrcpyOverWebRTC"
+            title={t('railSettings')}
             onClick={() => setNavTab('settings')}
           >
             <Settings size={16} />
@@ -439,14 +481,14 @@ export default function App() {
         <main className="pm-content">
           {navTab === 'phones' && (
             <>
-              {/* Top Toolbar (exact match to Screenshot 2) */}
+              {/* Top Toolbar */}
               <div className="pm-toolbar">
                 <div className="pm-toolbar-left">
                   <div className="pm-search-box">
                     <Search size={13} />
                     <input
                       className="pm-search-input"
-                      placeholder="Buscar CloudPhone..."
+                      placeholder={t('searchPlaceholder')}
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                     />
@@ -454,9 +496,9 @@ export default function App() {
 
                   <div className="pm-filter-tabs">
                     {[
-                      { id: 'all', label: 'Todos' },
-                      { id: 'online', label: 'Online' },
-                      { id: 'offline', label: 'Offline' },
+                      { id: 'all', label: t('filterAll') },
+                      { id: 'online', label: t('filterOnline') },
+                      { id: 'offline', label: t('filterOffline') },
                     ].map((tab) => (
                       <button
                         key={tab.id}
@@ -472,7 +514,7 @@ export default function App() {
                   <button
                     type="button"
                     className={`pm-usb-pill ${onlineUsbCount > 0 ? 'has-usb' : ''}`}
-                    title="Abrir panel de rotación de IP por USB"
+                    title={t('railUsb')}
                     onClick={() => setNavTab('usb')}
                   >
                     <Plug size={12} />
@@ -482,7 +524,7 @@ export default function App() {
                   <button
                     type="button"
                     className={`pm-icon-toggle ${syncMode ? 'active' : ''}`}
-                    title="Modo Sincronización / Acciones en Lote (Multi-Control)"
+                    title={t('syncBanner', { count: syncedIds.length })}
                     onClick={toggleSyncMode}
                   >
                     <CheckSquare size={14} />
@@ -493,18 +535,17 @@ export default function App() {
                     <button
                       type="button"
                       className={`pm-usb-pill ${capabilities.realDeviceCount > 0 ? 'has-usb' : ''}`}
-                      title="Iniciar o conectar teléfonos Android reales (Emulator, BlueStacks, USB, Redroid)"
                       onClick={() => setEngineMenuOpen((o) => !o)}
                     >
                       <Zap size={12} color={capabilities.realDeviceCount > 0 ? '#4ade80' : '#22d3ee'} />
-                      <span>Android Real{capabilities.realDeviceCount > 0 ? `: ${capabilities.realDeviceCount}` : ''}</span>
+                      <span>{t('realAndroid')}{capabilities.realDeviceCount > 0 ? `: ${capabilities.realDeviceCount}` : ''}</span>
                       <ChevronDown size={12} />
                     </button>
 
                     {engineMenuOpen && (
                       <div className="pm-dropdown-menu" style={{ left: 0, right: 'auto', width: 280 }}>
                         <div style={{ padding: '4px 8px', fontSize: 10.5, color: 'var(--text-muted)', fontWeight: 600 }}>
-                          MOTORES ANDROID DETECTADOS EN ESTE PC
+                          {t('detectedEnginesTitle')}
                         </div>
 
                         {(capabilities.avds || []).map((avd) => (
@@ -541,7 +582,7 @@ export default function App() {
                           onClick={handleDiscoverAdb}
                         >
                           <span style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#22d3ee' }}>
-                            <RefreshCw size={12} /> Escanear dispositivos ADB ahora
+                            <RefreshCw size={12} /> {t('scanAdbNow')}
                           </span>
                         </button>
 
@@ -552,7 +593,7 @@ export default function App() {
                             try {
                               const res = await api.connectAdb(adbAddressInput);
                               if (res.phones) setPhones(res.phones);
-                              notify(`ADB: ${res.output || 'Conectado'}`);
+                              notify(`ADB: ${res.output || 'OK'}`);
                               setEngineMenuOpen(false);
                             } catch (err) {
                               notify(err.message, true);
@@ -562,7 +603,7 @@ export default function App() {
                           <input
                             className="pm-input pm-mono"
                             style={{ height: 26, fontSize: 11 }}
-                            placeholder="IP:PUERTO (ej. 127.0.0.1:5555)"
+                            placeholder="127.0.0.1:5555"
                             value={adbAddressInput}
                             onChange={(e) => setAdbAddressInput(e.target.value)}
                           />
@@ -576,13 +617,13 @@ export default function App() {
                 </div>
 
                 <div className="pm-toolbar-right">
-                  <div className="pm-zoom-pill" title="Escala de visualización">
+                  <div className="pm-zoom-pill">
                     <button type="button" onClick={() => setScale((s) => Math.max(0.75, Number((s - 0.05).toFixed(2))))}>−</button>
                     <span>{scale.toFixed(2)}</span>
                     <button type="button" onClick={() => setScale((s) => Math.min(1.25, Number((s + 0.05).toFixed(2))))}>+</button>
                   </div>
 
-                  {/* Group Selector Dropdown ("Sin grupo 4/4 v") */}
+                  {/* Group Selector Dropdown */}
                   <div className="pm-group-wrap" onClick={(e) => e.stopPropagation()}>
                     <button
                       type="button"
@@ -607,7 +648,7 @@ export default function App() {
                             setGroupMenuOpen(false);
                           }}
                         >
-                          <span>Todos los grupos</span>
+                          <span>{t('allGroups')}</span>
                           <span className="pm-mono" style={{ fontSize: 11 }}>{phones.length}</span>
                         </button>
 
@@ -625,7 +666,7 @@ export default function App() {
                               >
                                 <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                                   <span style={{ width: 7, height: 7, borderRadius: '50%', background: g.color }} />
-                                  {g.name}
+                                  {g.id === 'ungrouped' ? t('ungrouped') : g.name}
                                 </span>
                                 <span className="pm-mono" style={{ fontSize: 11 }}>{count}</span>
                               </button>
@@ -633,7 +674,7 @@ export default function App() {
                                 <button
                                   type="button"
                                   className="pm-act-btn danger"
-                                  title="Eliminar grupo"
+                                  title={t('deleteGroup')}
                                   onClick={async () => {
                                     await api.deleteGroup(g.id);
                                     if (activeGroupId === g.id) setActiveGroupId('ungrouped');
@@ -654,7 +695,7 @@ export default function App() {
                           <input
                             className="pm-input"
                             style={{ height: 26, fontSize: 11.5 }}
-                            placeholder="Nuevo grupo..."
+                            placeholder={t('newGroupPlaceholder')}
                             value={newGroupName}
                             onChange={(e) => setNewGroupName(e.target.value)}
                           />
@@ -673,9 +714,7 @@ export default function App() {
                 <div className="pm-sync-bar">
                   <div className="pm-sync-bar-left">
                     <CheckSquare size={14} />
-                    <span>
-                      Sincronización / Lote activa: <b>{syncedIds.length}</b> seleccionado(s) — los controles táctiles/teclas se replican en todos
-                    </span>
+                    <span>{t('syncBanner', { count: syncedIds.length })}</span>
                   </div>
                   <div className="pm-sync-bar-actions">
                     <button
@@ -683,22 +722,22 @@ export default function App() {
                       className="pm-btn pm-btn-sm"
                       onClick={() => setSyncedIds(visiblePhones.map((p) => p.id))}
                     >
-                      Sel. todos
+                      {t('selectAll')}
                     </button>
-                    <button type="button" className="pm-btn pm-btn-sm" onClick={() => runBatch('start', 'Encendido')}>
-                      <Power size={11} /> Encender
+                    <button type="button" className="pm-btn pm-btn-sm" onClick={() => runBatch('start', t('powerOn'))}>
+                      <Power size={11} /> {t('powerOn')}
                     </button>
-                    <button type="button" className="pm-btn pm-btn-sm" onClick={() => runBatch('restart', 'Reinicio')}>
-                      <RotateCw size={11} /> Reiniciar
+                    <button type="button" className="pm-btn pm-btn-sm" onClick={() => runBatch('restart', t('restart'))}>
+                      <RotateCw size={11} /> {t('restart')}
                     </button>
-                    <button type="button" className="pm-btn pm-btn-sm" onClick={() => runBatch('rotate_ip', 'Rotación de IP')}>
-                      <RefreshCw size={11} /> Rotar IP
+                    <button type="button" className="pm-btn pm-btn-sm" onClick={() => runBatch('rotate_ip', t('rotateIp'))}>
+                      <RefreshCw size={11} /> {t('rotateIp')}
                     </button>
-                    <button type="button" className="pm-btn pm-btn-sm" onClick={() => runBatch('backup', 'Backup')}>
-                      <FolderArchive size={11} /> Backup
+                    <button type="button" className="pm-btn pm-btn-sm" onClick={() => runBatch('backup', t('backup'))}>
+                      <FolderArchive size={11} /> {t('backup')}
                     </button>
                     <button type="button" className="pm-btn pm-btn-sm" onClick={() => setSyncMode(false)}>
-                      <X size={11} /> Cerrar
+                      <X size={11} /> {t('close')}
                     </button>
                   </div>
                 </div>
@@ -708,13 +747,13 @@ export default function App() {
               <div className="pm-grid-scroll">
                 {loading ? (
                   <div style={{ margin: 'auto', color: 'var(--text-secondary)' }}>
-                    Cargando instancias CloudPhone...
+                    {t('loadingPhones')}
                   </div>
                 ) : visiblePhones.length === 0 ? (
                   <div style={{ margin: 'auto', textAlign: 'center', color: 'var(--text-muted)', display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'center' }}>
-                    <div>No hay CloudPhones que coincidan con los filtros actuales.</div>
+                    <div>{t('noMatchingPhones')}</div>
                     <button type="button" className="pm-btn pm-btn-primary" onClick={() => setShowCreateModal(true)}>
-                      <Plus size={14} /> Crear CloudPhone
+                      <Plus size={14} /> {t('createCloudPhone')}
                     </button>
                   </div>
                 ) : (

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useI18n } from '../i18n/index.jsx';
 import {
   Power,
   RotateCw,
@@ -229,6 +230,7 @@ export default function PhoneCard({
   onOpenScrcpy,
   onDelete,
 }) {
+  const { t } = useI18n();
   const [drawerFilter, setDrawerFilter] = useState('');
   const [homeSearch, setHomeSearch] = useState('');
   const [hasLiveFrame, setHasLiveFrame] = useState(false);
@@ -372,7 +374,7 @@ export default function PhoneCard({
             {phone.isReal && onOpenScrcpy && (
               <button
                 type="button"
-                title="Abrir ventana Scrcpy nativa a 60 FPS"
+                title={t('openScrcpyTip')}
                 onClick={(e) => {
                   e.stopPropagation();
                   onOpenScrcpy(phone);
@@ -434,7 +436,7 @@ export default function PhoneCard({
             />
             {!hasLiveFrame && (
               <div style={{ textAlign: 'center', color: '#94a3b8', fontSize: 11.5, padding: 14 }}>
-                <div style={{ color: '#22d3ee', fontWeight: 600, marginBottom: 4 }}>Conectando video ADB...</div>
+                <div style={{ color: '#22d3ee', fontWeight: 600, marginBottom: 4 }}>{t('connectingAdbVideo')}</div>
                 <div className="pm-mono" style={{ fontSize: 10 }}>{phone.adbSerial}</div>
               </div>
             )}
@@ -771,7 +773,7 @@ export default function PhoneCard({
         <button
           type="button"
           className={`pm-act-btn ${phone.status === 'online' ? 'power-on' : 'power-off'}`}
-          title={phone.status === 'online' ? 'Apagar contenedor' : 'Encender contenedor'}
+          title={phone.status === 'online' ? t('actPowerOff') : t('actPowerOn')}
           onClick={() => onPower(phone.id, 'toggle')}
         >
           <Power size={13} />
@@ -780,7 +782,7 @@ export default function PhoneCard({
         <button
           type="button"
           className="pm-act-btn"
-          title="Reiniciar contenedor / Reconectar"
+          title={t('actRestart')}
           onClick={() => onPower(phone.id, 'restart')}
         >
           <RotateCw size={13} />
@@ -789,7 +791,7 @@ export default function PhoneCard({
         <button
           type="button"
           className="pm-act-btn"
-          title="Subir volumen"
+          title={t('actVolUp')}
           onClick={() => fireInput({ type: 'keyevent', keycode: 'KEYCODE_VOLUME_UP' })}
         >
           <Volume2 size={13} />
@@ -798,7 +800,7 @@ export default function PhoneCard({
         <button
           type="button"
           className="pm-act-btn"
-          title="Bajar volumen"
+          title={t('actVolDown')}
           onClick={() => fireInput({ type: 'keyevent', keycode: 'KEYCODE_VOLUME_DOWN' })}
         >
           <Volume1 size={13} />
@@ -807,7 +809,7 @@ export default function PhoneCard({
         <button
           type="button"
           className="pm-act-btn"
-          title="Atrás (Back)"
+          title={t('actBack')}
           onClick={() => fireInput({ type: 'keyevent', keycode: 'KEYCODE_BACK' })}
         >
           <ArrowLeft size={13} />
@@ -816,7 +818,7 @@ export default function PhoneCard({
         <button
           type="button"
           className="pm-act-btn"
-          title="Inicio (Home)"
+          title={t('actHome')}
           onClick={() => fireInput({ type: 'keyevent', keycode: 'KEYCODE_HOME' })}
         >
           <Circle size={12} />
@@ -825,7 +827,7 @@ export default function PhoneCard({
         <button
           type="button"
           className="pm-act-btn"
-          title="Aplicaciones recientes"
+          title={t('actRecents')}
           onClick={() => fireInput({ type: 'keyevent', keycode: 'KEYCODE_APP_SWITCH' })}
         >
           <Layers size={13} />
@@ -834,7 +836,7 @@ export default function PhoneCard({
         <button
           type="button"
           className="pm-act-btn"
-          title="Captura de pantalla (PNG)"
+          title={t('actScreenshot')}
           onClick={() => onScreenshot(phone)}
         >
           <Camera size={13} />
@@ -843,7 +845,7 @@ export default function PhoneCard({
         <button
           type="button"
           className="pm-act-btn"
-          title="Rotar pantalla (Vertical / Horizontal)"
+          title={t('actRotate')}
           onClick={() => fireInput({ type: 'rotate' })}
         >
           <Monitor size={13} />
@@ -852,7 +854,7 @@ export default function PhoneCard({
         <button
           type="button"
           className="pm-act-btn"
-          title="Conexión ADB / Scrcpy / WebRTC & Comando Docker"
+          title={t('actConnect')}
           onClick={() => onOpenModal('connect', phone)}
         >
           <Link2 size={13} />
@@ -861,7 +863,7 @@ export default function PhoneCard({
         <button
           type="button"
           className={`pm-act-btn ${phone.network?.mode !== 'direct' ? 'accent' : ''}`}
-          title={`Red, Proxy y Rotar IP (${phone.network?.publicIp})`}
+          title={`${t('actNetwork')} (${phone.network?.publicIp})`}
           onClick={() => onOpenModal('network', phone)}
         >
           <Network size={13} />
@@ -870,7 +872,7 @@ export default function PhoneCard({
         <button
           type="button"
           className={`pm-act-btn ${phone.display?.notificationsOpen ? 'accent' : ''}`}
-          title="Abrir / cerrar notificaciones"
+          title={t('actNotifications')}
           onClick={() => fireInput({ type: 'notifications' })}
         >
           <Bell size={13} />
@@ -879,7 +881,7 @@ export default function PhoneCard({
         <button
           type="button"
           className="pm-act-btn"
-          title="Maximizar / Vista enfocada"
+          title={t('actFocus')}
           onClick={() => onOpenModal('focus', phone)}
         >
           <Maximize2 size={13} />
@@ -888,7 +890,7 @@ export default function PhoneCard({
         <button
           type="button"
           className="pm-act-btn"
-          title="Instalar APK"
+          title={t('actApk')}
           onClick={() => onOpenModal('apk', phone)}
         >
           <Box size={13} />
@@ -897,7 +899,7 @@ export default function PhoneCard({
         <button
           type="button"
           className="pm-act-btn"
-          title="Archivos & Copia de seguridad rápida"
+          title={t('actFiles')}
           onClick={() => onOpenModal('files', phone)}
         >
           <FolderOpen size={13} />
@@ -906,7 +908,7 @@ export default function PhoneCard({
         <button
           type="button"
           className="pm-act-btn"
-          title="Consola ADB Shell & Portapapeles"
+          title={t('actShell')}
           onClick={() => onOpenModal('shell', phone)}
         >
           <Terminal size={13} />
@@ -915,7 +917,7 @@ export default function PhoneCard({
         <button
           type="button"
           className="pm-act-btn"
-          title="Editar instancia, grupo y huella digital"
+          title={t('actEdit')}
           onClick={() => onOpenModal('edit', phone)}
         >
           <Pencil size={13} />
@@ -924,7 +926,7 @@ export default function PhoneCard({
         <button
           type="button"
           className="pm-act-btn danger"
-          title="Eliminar CloudPhone"
+          title={t('actDelete')}
           onClick={() => onDelete(phone)}
         >
           <Trash2 size={13} />
