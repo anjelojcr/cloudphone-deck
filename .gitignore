@@ -1,0 +1,18 @@
+# Dependencies & build output
+node_modules/
+server/node_modules/
+client/node_modules/
+client/dist/
+
+# Downloaded third-party binaries (Scrcpy / ADB)
+bin/
+
+# Local runtime state, backups, and uploaded APKs
+server/data/
+!server/data/.gitkeep
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+*.log
+.env

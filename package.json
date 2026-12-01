@@ -1,0 +1,16 @@
+{
+  "name": "cloudphone-deck",
+  "version": "1.1.0",
+  "description": "CloudPhone Deck — Open-source Redroid Docker + ADB/Scrcpy CloudPhone orchestration platform with real OpenStreetMap GPS injection, Device Profiles, USB IP Rotation, Groups, Multi-Sync, and Backups",
+  "license": "MIT",
+  "private": false,
+  "scripts": {
+    "dev": "concurrently \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "build": "npm --prefix client run build",
+    "start": "node server/index.js",
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
