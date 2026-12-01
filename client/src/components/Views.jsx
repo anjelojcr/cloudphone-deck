@@ -398,8 +398,8 @@ export function GpsView({ phones, presets, onRefresh, notify }) {
       zoomControl: true,
     });
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
       maxZoom: 19,
     }).addTo(map);
 
@@ -525,7 +525,7 @@ export function GpsView({ phones, presets, onRefresh, notify }) {
       <div className="pm-grid-2">
         <div className="pm-card">
           <div className="pm-card-title">
-            <span>Mapa Real (OpenStreetMap / CARTO Dark)</span>
+            <span>Mapa Real (OpenStreetMap — sin API Key)</span>
             <span className="pm-mono" style={{ fontSize: 11, color: '#22d3ee' }}>
               {Number(form.lat).toFixed(5)}, {Number(form.lng).toFixed(5)}
             </span>

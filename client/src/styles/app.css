@@ -1292,3 +1292,19 @@ body,
   user-select: text;
   overflow-x: auto;
 }
+
+/* Dark theme for free OpenStreetMap Leaflet tiles */
+.leaflet-container {
+  background: #0b1118 !important;
+  font-family: var(--font-sans) !important;
+}
+.leaflet-tile-pane {
+  filter: invert(92%) hue-rotate(180deg) brightness(95%) contrast(92%);
+}
+.leaflet-control-attribution {
+  background: rgba(11, 17, 24, 0.78) !important;
+  color: #8b98a5 !important;
+}
+.leaflet-control-attribution a {
+  color: #22d3ee !important;
+}
