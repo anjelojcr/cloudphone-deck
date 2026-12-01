@@ -6,7 +6,17 @@
 
 **CloudPhone Deck** es una plataforma web full-stack de código abierto (Node.js + Express + WebSocket + React + Vite) para orquestar, monitorear y controlar en tiempo real múltiples instancias livianas de **Android en Docker ([Redroid](https://github.com/remote-android/redroid-doc))** y dispositivos **ADB** desde un solo panel oscuro.
 
-A diferencia de emuladores pesados basados en máquinas virtuales completas (que consumen 3–4 GB de RAM por instancia), los contenedores **Redroid** comparten el kernel Linux mediante `binderfs`, permitiendo correr múltiples teléfonos Android 13 reales usando aproximadamente **~550–780 MiB de RAM por instancia**.
+A diferencia de emuladores pesados basados en máquinas virtuales completas (que consumen 3–4 GB de RAM por instancia), los contenedores **Redroid** comparten el kernel Linux mediante `binderfs`, permitiendo correr múltiples teléfonos Android 13 reales usando aproximadamente **~550–900 MiB de RAM por instancia**.
+
+## Capturas en vivo
+
+### Matriz en vivo (`Docker + Redroid`) + `docker stats` en tiempo real
+![CloudPhone Deck — Matriz en vivo y Docker Stats](./docs/screenshots/dashboard-live.png)
+
+### GPS Real (OpenStreetMap sin API Key) + Selector de idiomas en vivo (`ES / EN / PT / FR / 中文`)
+| Mapa GPS Real (Android 13 `gps` + `fused`) | Cambio de idioma instantáneo (5 idiomas) |
+| :---: | :---: |
+| ![GPS OpenStreetMap en modo oscuro](./docs/screenshots/gps-map.png) | ![Selector de idiomas en vivo](./docs/screenshots/i18n-switcher.png) |
 
 ---
 
